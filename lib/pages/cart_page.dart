@@ -1,0 +1,99 @@
+import 'package:ecommerce/components/my_button.dart';
+import 'package:ecommerce/components/my_drawer.dart';
+import 'package:ecommerce/models/product.dart';
+import 'package:ecommerce/models/shop.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+class CartPage extends StatelessWidget {
+  const CartPage({super.key});
+  void removeItemFromCart(BuildContext context, product product) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text('Remove this item from your cart?'),
+        actions: [
+          MaterialButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('cancel'),
+          ),
+          MaterialButton(
+            onPressed: () {
+              Navigator.pop(context);
+              context.read<Shop>().removeFromCart(product);
+            },
+            child: Text('yes'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void payButtonPressed(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => const AlertDialog(
+        content: Text(
+          'User wants to pay connect this app to your payment backend',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = context.watch<Shop>().cart;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text('Cart_Page'),
+      ),
+      drawer: const MyDrawer(),
+      backgroundColor: Theme.of(context).colorScheme.background,
+      body: Column(
+        children: [
+          Expanded(
+            child: cart.isEmpty
+                ? const Center(child: Text('Your cart is empty...'))
+                : ListView.builder(
+                    itemCount: cart.length,
+                    itemBuilder: (context, index) {
+                      final item = cart[index];
+                      return Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(8),
+                          leading: Image.asset(
+                            item.imagepath,
+                            width: 60,
+                            height: 60,
+                            fit: BoxFit.cover,
+                          ),
+                          title: Text(item.name),
+                          subtitle: Text('\$${item.price.toStringAsFixed(2)}'),
+                          trailing: IconButton(
+                            onPressed: () => removeItemFromCart(context, item),
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(50),
+            child: MyButton(
+              onTap: () => Navigator.pushNamed(context, "/payment_page"),
+              child: Text('Pay Now'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
